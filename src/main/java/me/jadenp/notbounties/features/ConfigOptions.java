@@ -82,10 +82,7 @@ public class ConfigOptions {
         ConfigOptions.plugin = plugin;
 
         // Paper 26.4.1 removed Server.Spigot#getConfig. Keep the legacy default for missing settings.
-        File spigotConfig = new File("spigot.yml");
-        defaultEntityTrackingRangePlayer = spigotConfig.isFile()
-                ? YamlConfiguration.loadConfiguration(spigotConfig).getInt("world-settings.default.entity-tracking-range.players", 48)
-                : 48;
+        defaultEntityTrackingRangePlayer = readPlayerTrackingRange(new File("spigot.yml"));
 
         plugin.saveDefaultConfig();
         plugin.reloadConfig();
@@ -569,6 +566,12 @@ public class ConfigOptions {
 
     public static int getMaxSetters() {
         return maxSetters;
+    }
+
+    static int readPlayerTrackingRange(File spigotConfig) {
+        return spigotConfig.isFile()
+                ? YamlConfiguration.loadConfiguration(spigotConfig).getInt("world-settings.default.entity-tracking-range.players", 48)
+                : 48;
     }
 
     public static int getDefaultEntityTrackingRangePlayer() {
