@@ -81,7 +81,8 @@ public class ConfigOptions {
     public static void reloadOptions(Plugin plugin) throws IOException {
         ConfigOptions.plugin = plugin;
 
-        defaultEntityTrackingRangePlayer = Bukkit.getServer().spigot().getConfig().getInt("world-settings.default.entity-tracking-range.players", 48);
+        // Paper 26.4.1 removed Server.Spigot#getConfig. Keep the legacy default for missing settings.
+        defaultEntityTrackingRangePlayer = readPlayerTrackingRange(new File("spigot.yml"));
 
         plugin.saveDefaultConfig();
         plugin.reloadConfig();
@@ -565,6 +566,12 @@ public class ConfigOptions {
 
     public static int getMaxSetters() {
         return maxSetters;
+    }
+
+    static int readPlayerTrackingRange(File spigotConfig) {
+        return spigotConfig.isFile()
+                ? YamlConfiguration.loadConfiguration(spigotConfig).getInt("world-settings.default.entity-tracking-range.players", 48)
+                : 48;
     }
 
     public static int getDefaultEntityTrackingRangePlayer() {
